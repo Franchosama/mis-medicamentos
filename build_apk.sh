@@ -31,7 +31,8 @@ mkdir -p "$BUILD/gen" "$BUILD/obj" "$BUILD/dex" "$BUILD/res_compiled"
 # 3. Compile Java sources + generated R.java
 javac --release 17 -cp "$PLATFORM" -d "$BUILD/obj" \
   "$BUILD/gen/com/medicamentos/app/R.java" \
-  "$APP/java/com/medicamentos/app/"*.java
+  "$APP/java/com/medicamentos/app/"*.java \
+  "$PROJ/app/src/local/java/com/medicamentos/app/"*.java
 
 # 4. Convert .class to classes.dex with d8
 "$BT/d8" --lib "$PLATFORM" --min-api 26 --output "$BUILD/dex" \
