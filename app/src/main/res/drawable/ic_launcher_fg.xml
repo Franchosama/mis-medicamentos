@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Diagonal two-tone pill capsule centered in safe zone -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
+        <!-- Top-right half (white) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,41 L64,41 A13,13 0 0,1 77,54 A13,13 0 0,1 64,67 L54,67 Z"/>
+        <!-- Bottom-left half (deep steel blue #3D5A80) -->
+        <path
+            android:fillColor="#3D5A80"
+            android:pathData="M54,41 L44,41 A13,13 0 0,0 31,54 A13,13 0 0,0 44,67 L54,67 Z"/>
+    </group>
+
+    <!-- Minimalist notification bell at bottom-right -->
+    <path
+        android:fillColor="#3D5A80"
+        android:pathData="M67,56 C64.2,56 62,58.2 62,61 L62,66 L60,68 L60,69.5 L74,69.5 L74,68 L72,66 L72,61 C72,58.2 69.8,56 67,56 Z"/>
+    <!-- Bell top knob -->
+    <path
+        android:fillColor="#3D5A80"
+        android:pathData="M67,54.2 A1.4,1.4 0 1,1 67,57 A1.4,1.4 0 1,1 67,54.2 Z"/>
+    <!-- Bell clapper -->
+    <path
+        android:fillColor="#3D5A80"
+        android:pathData="M65,70.5 A2,2 0 0,0 69,70.5 Z"/>
+
+    <!-- Warm amber notification dot -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M73.5,55.5 A3.2,3.2 0 1,1 73.5,61.9 A3.2,3.2 0 1,1 73.5,55.5 Z"/>
+</vector>

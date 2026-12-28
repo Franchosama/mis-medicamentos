@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mis Medicamentos</title>
+  <style>
+    :root {
+      --bg: #EEF1F6;
+      --card: #FFFFFF;
+      --card-pressed: #F5F7FA;
+      --fg: #1B1C1E;
+      --muted: #5F6368;
+      --border: #E0E3E8;
+      --tonal: #DFE3EB;
+      --tonal-fg: #1B1C1E;
+      --primary: #3D5A80;
+      --primary-container: #D7E3F7;
+      --primary-container-fg: #0F294A;
+      --primary-fg: #FFFFFF;
+      --success: #1E8E3E;
+      --success-container: #D7F2DF;
+      --warning: #E37400;
+      --warning-container: #FEF3C7;
+      --warning-fg: #92400E;
+      --danger: #D93025;
+      --danger-container: #FEE2E2;
+      --switch-off-track: #E1E3E8;
+      --switch-off-border: #74777F;
+      --switch-off-thumb: #74777F;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --card: #1D2026;
+        --card-pressed: #252932;
+        --fg: #E3E5EA;
+        --muted: #9AA0A6;
+        --border: #2C3038;
+        --tonal: #2A2E37;
+        --tonal-fg: #E3E5EA;
+        --primary: #A8C7FA;
+        --primary-container: #284166;
+        --primary-container-fg: #D7E3F7;
+        --primary-fg: #062E6F;
+        --success: #81C995;
+        --success-container: #1B3B26;
+        --warning: #FDD663;
+        --warning-container: #3D2E0A;
+        --warning-fg: #FDD663;
+        --danger: #F28B82;
+        --danger-container: #3E1B1B;
+        --switch-off-track: #2D3038;
+        --switch-off-border: #8E9199;
+        --switch-off-thumb: #8E9199;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 14px 84px; }
+
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 4px 2px; }
+    .header-left { min-width: 0; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.3px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+    .circle-btn {
+      position: relative;
+      width: 40px; height: 40px; border-radius: 99px; border: none;
+      background: var(--tonal); color: var(--tonal-fg);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .circle-btn.primary { background: var(--primary-container); color: var(--primary-container-fg); }
+    .circle-btn:active { opacity: 0.75; }
+    .badge-count {
+      position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px;
+      padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff;
+      font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      background: var(--tonal);
+      color: var(--tonal-fg);
+      padding: 9px 15px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-tonal { background: var(--primary-container); color: var(--primary-container-fg); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: transparent; color: var(--danger); }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--tonal);
+      padding: 4px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 4px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .alert-banner {
+      background: var(--warning-container);
+      color: var(--warning-fg);
+      border-radius: 22px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .alert-banner-title { font-size: 14px; font-weight: 600; margin: 0; }
+    .alert-banner-sub { font-size: 12px; margin: 2px 0 0; opacity: 0.9; }
+
+    .m3-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+    .m3-item {
+      background: var(--card);
+      padding: 15px 16px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m3-item:first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+    .m3-item:last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+    .m3-item.clickable { cursor: pointer; }
+    .m3-item.clickable:active { background: var(--card-pressed); }
+
+    .card-solo {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .m3-switch {
+      position: relative;
+      width: 52px;
+      height: 32px;
+      border-radius: 99px;
+      border: 2px solid var(--switch-off-border);
+      background: var(--switch-off-track);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s, border-color 0.18s;
+      padding: 0;
+    }
+    .m3-switch.on { background: var(--primary); border-color: var(--primary); }
+    .m3-switch-thumb {
+      position: absolute;
+      top: 50%;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--switch-off-thumb);
+      transform: translateY(-50%);
+      transition: left 0.18s, width 0.18s, height 0.18s, background 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--card);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .m3-switch.on .m3-switch-thumb {
+      left: 24px;
+      width: 24px;
+      height: 24px;
+      background: var(--primary-fg);
+      color: var(--primary);
+    }
+
+    .week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .week-nav-title { font-size: 15px; font-weight: 500; text-transform: capitalize; }
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day-pill {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px 2px; border-radius: 16px; border: none;
+      background: transparent; color: var(--fg); cursor: pointer;
+    }
+    .day-pill.today { background: var(--bg); }
+    .day-pill.selected { background: var(--primary-container); color: var(--primary-container-fg); }
+    .day-pill .dname { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .day-pill.selected .dname { color: var(--primary-container-fg); font-weight: 600; }
+    .day-pill .dnum { font-size: 15px; font-weight: 600; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dot { width: 6px; height: 6px; border-radius: 99px; }
+
+    .summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .summary-title { font-size: 16px; font-weight: 500; text-transform: capitalize; margin: 0; }
+    .summary-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    .item-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .item-icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .item-title { font-size: 15px; font-weight: 500; margin: 0; color: var(--fg); }
+    .item-title.done { text-decoration: line-through; opacity: 0.65; }
+    .item-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .item-taken { font-size: 12px; color: var(--success); font-weight: 500; margin: 2px 0 0; }
+
+    .chip {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 99px; background: var(--bg); color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .chip-warn { background: var(--warning-container); color: var(--warning-fg); }
+    .chip-danger { background: var(--danger-container); color: var(--danger); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+    .cal-head { text-align: center; font-size: 11px; color: var(--muted); font-weight: 500; padding: 4px 0; }
+    .cal-cell {
+      padding: 7px 2px; border-radius: 12px; border: none;
+      background: transparent; color: var(--fg); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer; font-size: 13px; font-weight: 500;
+    }
+    .cal-cell.today { background: var(--bg); font-weight: 700; }
+    .cal-cell.selected { background: var(--primary-container); color: var(--primary-container-fg); font-weight: 700; }
+    .legend { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 28px;
+      width: 100%; max-width: 460px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 19px; font-weight: 500; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 5px; }
+    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .input, select {
+      width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); font-size: 14px;
+    }
+    .picker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .shape-btn {
+      padding: 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .shape-btn.active { border-color: var(--primary); background: var(--primary-container); }
+    .color-dot { width: 28px; height: 28px; border-radius: 99px; border: 2px solid transparent; cursor: pointer; }
+    .color-dot.active { border-color: var(--fg); transform: scale(1.1); }
+    .wday-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .wday-btn {
+      padding: 7px 2px; border-radius: 10px; border: none;
+      background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .wday-btn.active { background: var(--primary-container); color: var(--primary-container-fg); font-weight: 600; }
+    .time-chip-edit {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 5px 10px;
+    }
+    .time-chip-edit input { border: none; background: transparent; color: var(--fg); font-size: 13px; font-weight: 600; }
+
+    .alarm-modal { border: 2px solid var(--warning); text-align: center; }
+    .alarm-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 12px;
+      font-weight: 600; background: rgba(227,116,0,0.16); color: var(--warning); margin-bottom: 6px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-left">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h1>Mis Medicamentos</h1>
+          <button id="btn-profile-pill" class="btn btn-sm btn-tonal" type="button" style="padding:4px 10px;font-size:12px;">
+            <span id="active-profile-name">Mi perfil</span> ▾
+          </button>
+        </div>
+        <p id="header-subtitle" class="subtitle">Cargando...</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-doctor-list" class="circle-btn" type="button" title="Pedir al médico">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
+          <span id="doctor-badge" class="badge-count hidden">0</span>
+        </button>
+        <button id="btn-test-alarm" class="circle-btn" type="button" title="Probar alarma">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+        </button>
+        <button id="btn-settings" class="circle-btn" type="button" title="Configuración">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+        <button id="btn-add-med" class="circle-btn primary" type="button" title="Agregar medicamento">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ALERTA STOCK BAJO -->
+    <div id="low-stock-banner" class="alert-banner hidden">
+      <div>
+        <p id="low-stock-title" class="alert-banner-title"></p>
+        <p id="low-stock-sub" class="alert-banner-sub"></p>
+      </div>
+      <button id="btn-open-doctor-from-banner" class="btn btn-sm" style="background:var(--card);color:var(--fg);" type="button">Ver listado</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="today" type="button">Agenda</button>
+      <button class="tab-btn" data-tab="calendar" type="button">Calendario</button>
+      <button class="tab-btn" data-tab="meds" type="button">Meds</button>
+      <button class="tab-btn" data-tab="stock" type="button">Stock</button>
+    </nav>
+
+    <!-- TAB 1: AGENDA -->
+    <section id="tab-today">
+      <div class="card-solo">
+        <div class="week-nav">
+          <button id="btn-prev-week" class="circle-btn" style="width:32px;height:32px;" type="button">◀</button>
+          <div>
+            <span id="week-month-label" class="week-nav-title"></span>
+            <button id="btn-go-today" class="btn btn-sm btn-tonal hidden" type="button" style="margin-left:6px;">Hoy</button>
+          </div>
+          <button id="btn-next-week" class="circle-btn" style="width:32px;height:32px;" type="button">▶</button>
+        </div>
+        <div id="week-strip" class="week-strip"></div>
+      </div>
+
+      <div class="card-solo summary-row">
+        <div>
+          <p id="selected-date-title" class="summary-title"></p>
+          <p id="selected-date-stats" class="summary-sub"></p>
+        </div>
+        <div style="position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="48" height="48" viewBox="0 0 44 44" style="transform:rotate(-90deg);">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--border)" stroke-width="4" />
+            <circle id="progress-ring" cx="22" cy="22" r="18" fill="none" stroke="var(--success)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" />
+          </svg>
+          <span id="progress-pct" style="position:absolute;font-size:11px;font-weight:600;">0%</span>
+        </div>
+      </div>
+
+      <div id="doses-container" class="m3-group"></div>
+    </section>
+
+    <!-- TAB 2: CALENDARIO -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card-solo">
+        <div class="week-nav">
+          <button id="btn-prev-month" class="circle-btn" style="width:32px;height:32px;" type="button">◀</button>
+          <span id="cal-month-title" class="week-nav-title"></span>
+          <button id="btn-next-month" class="circle-btn" style="width:32px;height:32px;" type="button">▶</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-head">Lun</div><div class="cal-head">Mar</div><div class="cal-head">Mié</div>
+          <div class="cal-head">Jue</div><div class="cal-head">Vie</div><div class="cal-head">Sáb</div><div class="cal-head">Dom</div>
+        </div>
+        <div id="calendar-grid" class="cal-grid"></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--success)"></span> Completado</span>
+          <span><span class="dot" style="background:var(--warning)"></span> Parcial / Pendiente</span>
+          <span><span class="dot" style="background:var(--primary)"></span> Programado</span>
+        </div>
+      </div>
+      <div id="cal-day-detail"></div>
+    </section>
+
+    <!-- TAB 3: MIS MEDICAMENTOS -->
+    <section id="tab-meds" class="hidden">
+      <div id="meds-list" class="m3-group"></div>
+    </section>
+
+    <!-- TAB 4: STOCK -->
+    <section id="tab-stock" class="hidden">
+      <div id="stock-summary" class="card-solo"></div>
+      <div id="stock-list" class="m3-group"></div>
+      <div id="stock-doctor-box" class="hidden"></div>
+    </section>
+  </div>
+
+  <!-- MODAL AGREGAR / EDITAR -->
+  <div id="med-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="med-modal-title">Nuevo medicamento</h2>
+        <button id="btn-close-med-modal" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+      <form id="med-form">
+        <input type="hidden" id="med-id" />
+        <div class="field">
+          <label for="med-name">Nombre *</label>
+          <input id="med-name" class="input" type="text" required placeholder="Ej. Valsartán, Bisoprolol..." />
+        </div>
+        <div class="field">
+          <label for="med-dose">Dosis</label>
+          <input id="med-dose" class="input" type="text" placeholder="Ej. 80 mg" />
+        </div>
+
+        <!-- STOCK / COMPRIMIDOS -->
+        <div class="field field-grid-2">
+          <div>
+            <label for="med-stock">Comprimidos actuales</label>
+            <input id="med-stock" class="input" type="number" step="any" min="0" max="999" value="30" />
+          </div>
+          <div>
+            <label for="med-threshold">Avisar cuando queden ≤</label>
+            <input id="med-threshold" class="input" type="number" step="any" min="0.25" max="90" value="7" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="med-per-take">Comprimidos por toma</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="med-per-take" class="input" type="number" step="any" min="0.25" max="10" value="1" style="width:90px;" />
+            <div class="picker-row" id="per-take-presets">
+              <button type="button" class="btn btn-sm" data-pertake="0.5">½</button>
+              <button type="button" class="btn btn-sm" data-pertake="1">1</button>
+              <button type="button" class="btn btn-sm" data-pertake="1.5">1½</button>
+              <button type="button" class="btn btn-sm" data-pertake="2">2</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Forma</label>
+          <div id="shape-picker" class="picker-row"></div>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div id="color-picker" class="picker-row"></div>
+        </div>
+        <div class="field">
+          <label for="med-freq-type">Frecuencia</label>
+          <select id="med-freq-type">
+            <option value="daily">Todos los días</option>
+            <option value="weekdays">Días específicos de la semana</option>
+            <option value="interval">Cada X días</option>
+          </select>
+        </div>
+        <div id="freq-weekdays-box" class="field hidden">
+          <div id="weekday-toggles" class="wday-grid"></div>
+        </div>
+        <div id="freq-interval-box" class="field hidden">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--muted);">Cada</span>
+            <input id="med-interval-days" class="input" type="number" min="2" max="90" value="2" style="width:76px;text-align:center;" />
+            <span style="font-size:12px;color:var(--muted);">días desde</span>
+            <input id="med-start-date" class="input" type="date" style="flex:1;" />
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;">Horarios de toma</label>
+            <button id="btn-add-time" class="btn btn-sm btn-tonal" type="button">+ Horario</button>
+          </div>
+          <div id="times-list" class="picker-row"></div>
+        </div>
+        <div class="field">
+          <label for="med-notes">Marca / Instrucciones (opcional)</label>
+          <input id="med-notes" class="input" type="text" placeholder="Ej. Racorval · en ayunas..." />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;">
+          <button id="btn-delete-med" class="btn btn-danger hidden" type="button">Eliminar</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button id="btn-cancel-med" class="btn" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PEDIR AL MEDICO -->
+  <div id="doctor-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Pedir al médico</h2>
+        <button id="btn-close-doctor-modal" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+        Medicamentos con pocos comprimidos disponibles (por debajo del mínimo configurado).
+      </p>
+      <div id="doctor-list-body" class="m3-group"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
+        <button id="btn-copy-doctor-list" class="btn btn-tonal" type="button">Copiar listado</button>
+        <button id="btn-close-doctor-ok" class="btn btn-primary" type="button">Cerrar</button>
+      </div>
+      <p id="copy-feedback" class="hidden" style="font-size:12px;color:var(--success);margin:8px 0 0;text-align:right;">✓ Listado copiado al portapapeles</p>
+    </div>
+  </div>
+
+  <!-- MODAL PERFILES -->
+  <div id="profile-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Perfiles</h2>
+        <button id="btn-close-profile" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+      <div id="profile-list" class="m3-group"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input id="new-profile-name" class="input" type="text" placeholder="Nombre (ej. Mamá, Papá...)" style="flex:1;" />
+        <button id="btn-add-profile" class="btn btn-primary" type="button">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACION -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Configuración</h2>
+        <button id="btn-close-settings" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+
+      <div class="field" style="background:var(--bg);padding:12px 14px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <p id="settings-plan-title" style="margin:0;font-size:14px;font-weight:600;">Plan Gratis</p>
+          <p id="settings-plan-sub" style="margin:2px 0 0;font-size:12px;color:var(--muted);">Hasta 3 medicamentos y 1 perfil</p>
+        </div>
+        <button id="btn-open-pro-from-settings" class="btn btn-sm btn-primary" type="button">Ver Pro</button>
+      </div>
+
+      <div class="field">
+        <label>Tiempo de posponer por defecto (notificación)</label>
+        <div class="picker-row" id="snooze-presets" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" data-snooze-preset="5">5 min</button>
+          <button type="button" class="btn btn-sm" data-snooze-preset="15">15 min</button>
+          <button type="button" class="btn btn-sm" data-snooze-preset="30">30 min</button>
+          <button type="button" class="btn btn-sm" data-snooze-preset="60">1 hora</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="setting-snooze-min" class="input" type="number" min="1" max="240" value="30" style="width:90px;text-align:center;" />
+          <span style="font-size:13px;color:var(--muted);">minutos personalizados</span>
+        </div>
+      </div>
+
+      <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+        <label for="setting-alarm-sound">Sonido de alarma</label>
+        <select id="setting-alarm-sound">
+          <option value="beep">Pitido médico (claro)</option>
+          <option value="gentle">Pitido suave</option>
+          <option value="alarm">Tono de alarma del teléfono</option>
+        </select>
+      </div>
+
+      <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+        <label>Alarmas en segundo plano (Batería)</label>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">En Samsung, Xiaomi o Motorola conviene poner la app "Sin restricciones" de batería para que el pitido suene con la pantalla apagada.</p>
+        <button id="btn-battery-settings" class="btn btn-tonal btn-sm" type="button">Abrir ajustes de batería</button>
+      </div>
+
+      <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+        <label>Copia de seguridad (Google Drive / Archivo)</label>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Android respalda tus datos automáticamente en tu cuenta de Google, y también puedes guardar o restaurar un archivo en tu Google Drive:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button id="btn-drive-save" class="btn btn-tonal btn-sm" type="button">Guardar en Drive / Archivo</button>
+          <button id="btn-drive-load" class="btn btn-sm" type="button">Restaurar desde Drive</button>
+          <button id="btn-toggle-import" class="btn btn-sm" type="button">Pegar texto</button>
+        </div>
+        <p id="backup-status-msg" class="hidden" style="font-size:12px;margin:4px 0 0;"></p>
+        <div id="import-box" class="hidden" style="margin-top:8px;">
+          <textarea id="import-json-text" class="input" rows="3" placeholder="Pega aquí el texto del respaldo..." style="font-size:12px;margin-bottom:6px;"></textarea>
+          <button id="btn-confirm-import" class="btn btn-primary btn-sm" type="button">Restaurar texto</button>
+          <p id="import-msg" class="hidden" style="font-size:12px;margin:6px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="field" style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:0;">
+        <label>Privacidad y aviso médico</label>
+        <p style="font-size:12px;color:var(--muted);margin:0;">Tus datos se guardan únicamente en este teléfono. Esta app es un recordatorio personal y no reemplaza la indicación ni el seguimiento de tu médico.</p>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button id="btn-cancel-settings" class="btn" type="button">Cancelar</button>
+        <button id="btn-save-settings" class="btn btn-primary" type="button">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VERSION PRO -->
+  <div id="pro-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Mis Medicamentos Pro</h2>
+        <button id="btn-close-pro" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+      <p id="pro-reason-text" style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+        Desbloquea todas las funciones con un único pago, sin suscripciones mensuales.
+      </p>
+      <div class="m3-group" style="margin-bottom:14px;">
+        <div class="m3-item" style="background:var(--bg);padding:12px 14px;">
+          <span style="font-size:14px;">✓ Medicamentos ilimitados</span>
+        </div>
+        <div class="m3-item" style="background:var(--bg);padding:12px 14px;">
+          <span style="font-size:14px;">✓ Múltiples perfiles familiares</span>
+        </div>
+        <div class="m3-item" style="background:var(--bg);padding:12px 14px;">
+          <span style="font-size:14px;">✓ Respaldo completo en Google Drive</span>
+        </div>
+      </div>
+
+      <button id="btn-buy-pro" class="btn btn-primary" type="button" style="width:100%;justify-content:center;padding:12px;font-size:14px;margin-bottom:8px;">
+        Desbloquear Pro (Pago único)
+      </button>
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+        <button id="btn-restore-pro" class="btn btn-sm" type="button">Restaurar compra</button>
+        <button id="btn-toggle-test-pro" class="btn btn-sm btn-tonal" type="button">Modo prueba: Activar Pro</button>
+      </div>
+      <p id="pro-status-feedback" class="hidden" style="font-size:12px;color:var(--success);margin:8px 0 0;text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- MODAL ALARMA ACTIVA -->
+  <div id="alarm-modal" class="modal-backdrop">
+    <div class="modal alarm-modal">
+      <span class="alarm-badge">Recordatorio de medicación</span>
+      <h2 id="alarm-time-title" style="margin:4px 0 6px;font-size:20px;">Es hora de tu medicación</h2>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 14px;">El pitido continuará sonando hasta que elijas una opción.</p>
+      <div id="alarm-meds-list" style="text-align:left;margin-bottom:14px;"></div>
+
+      <button id="btn-alarm-take-all" class="btn btn-success" type="button" style="width:100%;justify-content:center;padding:12px;font-size:14px;margin-bottom:8px;">
+        Registrar toma y silenciar
+      </button>
+
+      <button id="btn-alarm-later" class="btn btn-tonal" type="button" style="width:100%;justify-content:center;padding:10px;font-size:13px;margin-bottom:10px;">
+        Silenciar (dejar pendiente para tomar)
+      </button>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Posponer recordatorio:</div>
+      <div id="alarm-snooze-row" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px;">
+        <button class="btn btn-sm" data-snooze-min="5" type="button">5 min</button>
+        <button class="btn btn-sm" data-snooze-min="30" type="button">30 min</button>
+        <button class="btn btn-sm" data-snooze-min="60" type="button">1 hora</button>
+        <button id="btn-alarm-snooze-custom" class="btn btn-sm hidden" type="button"></button>
+      </div>
+
+      <button id="btn-alarm-skip" class="btn btn-sm" type="button" style="width:100%;justify-content:center;color:var(--muted);background:transparent;">
+        Omitir esta toma
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { id: 'blue', hex: '#3D5A80', label: 'Azul' },
+      { id: 'coral', hex: '#E05A47', label: 'Coral' },
+      { id: 'green', hex: '#1E8E3E', label: 'Verde' },
+      { id: 'amber', hex: '#E37400', label: 'Ámbar' },
+      { id: 'indigo', hex: '#5856D6', label: 'Índigo' },
+      { id: 'teal', hex: '#00897B', label: 'Turquesa' }
+    ];
+    const SHAPES = [
+      { id: 'capsule', label: 'Cápsula' },
+      { id: 'round', label: 'Redonda' },
+      { id: 'oval', label: 'Ovalada' },
+      { id: 'liquid', label: 'Jarabe' },
+      { id: 'drops', label: 'Gotas' },
+      { id: 'syringe', label: 'Inyección' }
+    ];
+    const WEEKDAYS_MON_FIRST = [
+      { day: 1, name: 'Lun' }, { day: 2, name: 'Mar' }, { day: 3, name: 'Mié' },
+      { day: 4, name: 'Jue' }, { day: 5, name: 'Vie' }, { day: 6, name: 'Sáb' }, { day: 0, name: 'Dom' }
+    ];
+
+    function getColorHex(id) { return (COLORS.find(c => c.id === id) || COLORS[0]).hex; }
+
+    function renderPillSVG(shape, colorId, size = 28) {
+      const hex = getColorHex(colorId);
+      switch (shape) {
+        case 'round':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" fill="${hex}" fill-opacity="0.18" stroke="${hex}" stroke-width="2.2"/><line x1="9" y1="18" x2="27" y2="18" stroke="${hex}" stroke-width="2" stroke-linecap="round"/></svg>`;
+        case 'oval':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="18" rx="14" ry="9" transform="rotate(-25 18 18)" fill="${hex}" fill-opacity="0.2" stroke="${hex}" stroke-width="2.2"/><line x1="15" y1="11" x2="21" y2="25" stroke="${hex}" stroke-width="2" stroke-linecap="round"/></svg>`;
+        case 'liquid':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><rect x="13" y="5" width="10" height="4" rx="1.5" fill="${hex}"/><path d="M12 11h12l2 4v14a3 3 0 01-3 3H13a3 3 0 01-3-3V15l2-4z" fill="${hex}" fill-opacity="0.18" stroke="${hex}" stroke-width="2"/><line x1="11" y1="21" x2="25" y2="21" stroke="${hex}" stroke-width="2"/></svg>`;
+        case 'drops':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><path d="M18 6C18 6 9 16.5 9 22.5a9 9 0 0018 0C27 16.5 18 6 18 6z" fill="${hex}" fill-opacity="0.2" stroke="${hex}" stroke-width="2.2"/></svg>`;
+        case 'syringe':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><path d="M23 7l6 6M26 10l-12 12-5 1 1-5L22 6M10 26l-4 4" stroke="${hex}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        default:
+          return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><g transform="rotate(-35 18 18)"><rect x="6" y="11" width="24" height="14" rx="7" fill="${hex}" fill-opacity="0.16" stroke="${hex}" stroke-width="2.2"/><path d="M18 11h5a7 7 0 010 14h-5V11z" fill="${hex}"/></g></svg>`;
+      }
+    }
+
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseDateKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+    function getMondayOfWeek(d) {
+      const c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = c.getDay();
+      c.setDate(c.getDate() + (day === 0 ? -6 : 1 - day));
+      return c;
+    }
+    function addDays(d, n) { const c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + n); return c; }
+    function nowTimeStr() { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; }
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    const PRESCRIBED_MEDS = (todayKey) => [
+      { id: 'rx-valsartan', name: 'Valsartán', dose: '80 mg', shape: 'round', color: 'coral', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['08:00'], notes: 'Racorval · comp. rec.', active: true, stockCount: 30, lowStockThreshold: 7, dosePerTake: 1 },
+      { id: 'rx-aspirina', name: 'Ácido Acetilsalicílico', dose: 'comp. cub. ent.', shape: 'round', color: 'blue', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['13:00'], notes: 'Aspirina Prevent', active: true, stockCount: 50, lowStockThreshold: 7, dosePerTake: 1 },
+      { id: 'rx-bisoprolol', name: 'Bisoprolol', dose: '2.5 mg', shape: 'oval', color: 'indigo', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['08:00'], notes: 'Corbis · comp. rec.', active: true, stockCount: 30, lowStockThreshold: 7, dosePerTake: 1 },
+      { id: 'rx-bempedoico', name: 'Ácido Bempedoico', dose: '180 mg', shape: 'oval', color: 'teal', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['08:00'], notes: 'Bempenal · comp. rec.', active: true, stockCount: 30, lowStockThreshold: 7, dosePerTake: 1 },
+      { id: 'rx-rosuvastatina', name: 'Rosuvastatina + Ezetimibe', dose: '40/10 mg', shape: 'capsule', color: 'amber', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['21:00'], notes: 'Reovex EZ · comp. rec.', active: true, stockCount: 30, lowStockThreshold: 7, dosePerTake: 1 },
+      { id: 'rx-dapagliflozina', name: 'Dapagliflozina', dose: '10 mg', shape: 'round', color: 'green', freqType: 'daily', weekdays: [1,2,3,4,5,6,0], intervalDays: 2, startDate: todayKey, times: ['08:00'], notes: 'Forxiga · comp.', active: true, stockCount: 28, lowStockThreshold: 7, dosePerTake: 1 }
+    ];
+
+    function ensureStockDefaults(meds) {
+      const boxDefaults = { 'rx-aspirina': 50, 'rx-dapagliflozina': 28 };
+      let changed = false;
+      for (const m of meds) {
+        if (typeof m.stockCount !== 'number') { m.stockCount = boxDefaults[m.id] || 30; changed = true; }
+        if (typeof m.lowStockThreshold !== 'number') { m.lowStockThreshold = 7; changed = true; }
+        if (typeof m.dosePerTake !== 'number') { m.dosePerTake = 1; changed = true; }
+        if (!m.profileId) { m.profileId = 'default'; changed = true; }
+      }
+      return changed;
+    }
+
+    function defaultState() {
+      const todayKey = toDateKey(new Date());
+      return {
+        medications: PRESCRIBED_MEDS(todayKey).map(m => ({ ...m, profileId: 'default' })),
+        logs: {},
+        profiles: [{ id: 'default', name: 'Mi perfil' }],
+        activeProfileId: 'default',
+        settings: { snoozeMinutes: 30 },
+        rxImportedV1: true
+      };
+    }
+
+    function loadState() {
+      try {
+        let raw = '';
+        if (window.AndroidBridge && window.AndroidBridge.loadState) raw = window.AndroidBridge.loadState();
+        else raw = localStorage.getItem('meds_apk_v1') || '';
+        if (!raw) {
+          const def = defaultState();
+          saveStateObj(def);
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        let meds = parsed.medications || [];
+        let changed = false;
+        if (!parsed.rxImportedV1) {
+          const todayKey = toDateKey(new Date());
+          meds = meds.filter(m => m.id !== 'med-1' && m.id !== 'med-2');
+          const existingIds = new Set(meds.map(m => m.id));
+          for (const pm of PRESCRIBED_MEDS(todayKey)) {
+            if (!existingIds.has(pm.id)) meds.push({ ...pm, profileId: 'default' });
+          }
+          changed = true;
+        }
+        if (ensureStockDefaults(meds)) changed = true;
+        const profiles = Array.isArray(parsed.profiles) && parsed.profiles.length
+          ? parsed.profiles
+          : [{ id: 'default', name: 'Mi perfil' }];
+        if (!Array.isArray(parsed.profiles) || !parsed.profiles.length) changed = true;
+        const activeProfileId = profiles.some(p => p.id === parsed.activeProfileId)
+          ? parsed.activeProfileId
+          : profiles[0].id;
+        const settings = parsed.settings || { snoozeMinutes: 30 };
+        if (typeof settings.snoozeMinutes !== 'number') { settings.snoozeMinutes = 30; changed = true; }
+        const out = { medications: meds, logs: parsed.logs || {}, profiles, activeProfileId, settings, rxImportedV1: true };
+        if (changed) saveStateObj(out);
+        return out;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveStateObj(obj) {
+      const json = JSON.stringify(obj);
+      if (window.AndroidBridge && window.AndroidBridge.saveState) window.AndroidBridge.saveState(json);
+      else localStorage.setItem('meds_apk_v1', json);
+    }
+
+    let state = loadState();
+    let activeTab = 'today';
+    let selectedDateKey = toDateKey(new Date());
+    let weekStart = getMondayOfWeek(new Date());
+    let calMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let activeAlarmDoseKeys = [];
+
+    function getProfileMeds() {
+      const pid = state.activeProfileId || 'default';
+      return state.medications.filter(m => (m.profileId || 'default') === pid);
+    }
+
+    function getLowStockMeds() {
+      return getProfileMeds().filter(m => m.active && Number(m.stockCount) <= Number(m.lowStockThreshold || 7));
+    }
+
+    function isMedScheduledOnDate(med, dateKey) {
+      if (!med.active) return false;
+      if (med.startDate && dateKey < med.startDate) return false;
+      const d = parseDateKey(dateKey);
+      if (med.freqType === 'daily') return true;
+      if (med.freqType === 'weekdays') return (med.weekdays || []).includes(d.getDay());
+      if (med.freqType === 'interval') {
+        const start = parseDateKey(med.startDate || dateKey);
+        const diff = Math.round((d - start) / 86400000);
+        const interval = Math.max(2, Number(med.intervalDays) || 2);
+        return diff >= 0 && diff % interval === 0;
+      }
+      return true;
+    }
+
+    function getDosesForDate(dateKey) {
+      const out = [];
+      for (const med of getProfileMeds()) {
+        if (!isMedScheduledOnDate(med, dateKey)) continue;
+        for (const time of (med.times || [])) {
+          const doseKey = `${dateKey}|${med.id}|${time}`;
+          const log = state.logs[doseKey] || null;
+          out.push({ doseKey, dateKey, time, med, status: log ? log.status : 'pending', loggedAt: log ? log.loggedAt : null });
+        }
+      }
+      out.sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name));
+      return out;
+    }
+
+    function getDaySummary(dateKey) {
+      const doses = getDosesForDate(dateKey);
+      const total = doses.length;
+      const taken = doses.filter(d => d.status === 'taken').length;
+      const skipped = doses.filter(d => d.status === 'skipped').length;
+      return { total, taken, skipped, done: taken + skipped, pending: total - taken - skipped };
+    }
+
+    function describeFrequency(med) {
+      if (med.freqType === 'daily') return 'Todos los días';
+      if (med.freqType === 'interval') return `Cada ${med.intervalDays || 2} días`;
+      const map = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie', 6: 'Sáb', 0: 'Dom' };
+      return WEEKDAYS_MON_FIRST.filter(w => (med.weekdays || []).includes(w.day)).map(w => map[w.day]).join(', ') || 'Sin días';
+    }
+
+    function round2(n) { return Math.round(n * 100) / 100; }
+
+    function formatQty(n) {
+      const v = round2(Number(n) || 0);
+      const whole = Math.floor(v);
+      const frac = round2(v - whole);
+      if (frac === 0.5) return whole === 0 ? '½' : `${whole}½`;
+      if (frac === 0.25) return whole === 0 ? '¼' : `${whole}¼`;
+      if (frac === 0.75) return whole === 0 ? '¾' : `${whole}¾`;
+      return String(v);
+    }
+
+    function adjustStockForDoseKey(doseKey, deltaSign) {
+      const parts = doseKey.split('|');
+      if (parts.length < 2) return;
+      const med = state.medications.find(m => m.id === parts[1]);
+      if (!med) return;
+      const perTake = Math.max(0.25, Number(med.dosePerTake) || 1);
+      med.stockCount = Math.max(0, round2((Number(med.stockCount) || 0) + deltaSign * perTake));
+    }
+
+    function logDose(doseKey, newStatus) {
+      const prev = state.logs[doseKey]?.status || 'pending';
+      if (prev !== 'taken' && newStatus === 'taken') adjustStockForDoseKey(doseKey, -1);
+      if (prev === 'taken' && newStatus !== 'taken') adjustStockForDoseKey(doseKey, +1);
+
+      if (newStatus === 'pending') delete state.logs[doseKey];
+      else state.logs[doseKey] = { status: newStatus, loggedAt: nowTimeStr() };
+      saveStateObj(state);
+      renderAll();
+    }
+
+    function renderStockChip(med) {
+      const count = round2(Number(med.stockCount) || 0);
+      const thr = Number(med.lowStockThreshold) || 7;
+      if (count === 0) return `<span class="chip chip-danger">Sin stock (0)</span>`;
+      if (count <= thr) return `<span class="chip chip-warn">⚠ Quedan ${formatQty(count)}</span>`;
+      return `<span class="chip">${formatQty(count)} comp.</span>`;
+    }
+
+    function renderAll() {
+      const curProf = (state.profiles || []).find(p => p.id === state.activeProfileId) || { name: 'Mi perfil' };
+      document.getElementById('active-profile-name').textContent = curProf.name;
+
+      const todayKey = toDateKey(new Date());
+      const sum = getDaySummary(todayKey);
+      document.getElementById('header-subtitle').textContent = sum.total === 0
+        ? 'Sin tomas programadas hoy'
+        : `Hoy: ${sum.taken} de ${sum.total} registradas`;
+
+      // Low stock alert banner & doctor badge
+      const lowMeds = getLowStockMeds();
+      const badge = document.getElementById('doctor-badge');
+      const banner = document.getElementById('low-stock-banner');
+      if (lowMeds.length > 0) {
+        badge.textContent = lowMeds.length;
+        badge.classList.remove('hidden');
+        document.getElementById('low-stock-title').textContent =
+          lowMeds.length === 1
+            ? `Quedan pocos comprimidos de ${lowMeds[0].name}`
+            : `${lowMeds.length} medicamentos con stock bajo`;
+        document.getElementById('low-stock-sub').textContent =
+          lowMeds.map(m => `${m.name} (${formatQty(m.stockCount)})`).join(' · ');
+        banner.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        banner.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+      document.getElementById('tab-today').classList.toggle('hidden', activeTab !== 'today');
+      document.getElementById('tab-calendar').classList.toggle('hidden', activeTab !== 'calendar');
+      document.getElementById('tab-meds').classList.toggle('hidden', activeTab !== 'meds');
+      document.getElementById('tab-stock').classList.toggle('hidden', activeTab !== 'stock');
+
+      if (activeTab === 'today') renderTodayTab();
+      if (activeTab === 'calendar') renderCalendarTab();
+      if (activeTab === 'meds') renderMedsTab();
+      if (activeTab === 'stock') renderStockTab();
+    }
+
+    function renderTodayTab() {
+      const todayKey = toDateKey(new Date());
+      document.getElementById('week-month-label').textContent = weekStart.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+      const isCur = toDateKey(weekStart) === toDateKey(getMondayOfWeek(new Date())) && selectedDateKey === todayKey;
+      document.getElementById('btn-go-today').classList.toggle('hidden', isCur);
+
+      const strip = document.getElementById('week-strip');
+      strip.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(weekStart, i);
+        const key = toDateKey(d);
+        const sum = getDaySummary(key);
+        const isSel = key === selectedDateKey;
+        const isToday = key === todayKey;
+        let dotColor = 'transparent';
+        if (sum.total > 0) {
+          dotColor = sum.done === sum.total ? 'var(--success)' : (sum.done > 0 ? 'var(--warning)' : 'var(--primary)');
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-pill ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}`;
+        const dname = d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '').slice(0, 3);
+        btn.innerHTML = `<span class="dname">${dname}</span><span class="dnum">${d.getDate()}</span><span class="dot" style="background:${dotColor}"></span>`;
+        btn.onclick = () => { selectedDateKey = key; renderTodayTab(); };
+        strip.appendChild(btn);
+      }
+
+      const selDate = parseDateKey(selectedDateKey);
+      const dateStr = selDate.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('selected-date-title').textContent = selectedDateKey === todayKey ? `Hoy, ${dateStr}` : dateStr;
+      const sum = getDaySummary(selectedDateKey);
+      const pct = sum.total > 0 ? Math.round((sum.taken / sum.total) * 100) : 0;
+      document.getElementById('selected-date-stats').textContent = sum.total === 0 ? 'Sin medicamentos programados.' : `${sum.taken} de ${sum.total} tomadas`;
+      document.getElementById('progress-ring').style.strokeDashoffset = 113.1 - (pct / 100) * 113.1;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+
+      const cont = document.getElementById('doses-container');
+      const doses = getDosesForDate(selectedDateKey);
+      if (!doses.length) {
+        cont.innerHTML = `<div class="card-solo" style="text-align:center;padding:28px;color:var(--muted);">No hay tomas programadas para este día.</div>`;
+        return;
+      }
+      cont.innerHTML = doses.map(renderDoseRow).join('');
+      attachDoseListeners(cont);
+    }
+
+    function renderDoseRow(d) {
+      const isTaken = d.status === 'taken';
+      const isSkipped = d.status === 'skipped';
+      return `
+        <div class="m3-item">
+          <div class="item-left">
+            <div class="item-icon">${renderPillSVG(d.med.shape, d.med.color, 26)}</div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="chip">${d.time}</span>
+                <p class="item-title ${isTaken ? 'done' : ''}">${escapeHtml(d.med.name)}</p>
+                ${Number(d.med.dosePerTake || 1) !== 1 ? `<span class="chip">${formatQty(d.med.dosePerTake)} comp.</span>` : ''}
+                ${renderStockChip(d.med)}
+              </div>
+              <p class="item-sub">${d.med.dose ? escapeHtml(d.med.dose) : ''}${d.med.dose && d.med.notes ? ' · ' : ''}${d.med.notes ? escapeHtml(d.med.notes) : ''}</p>
+              ${isTaken ? `<p class="item-taken">✓ Tomada a las ${d.loggedAt}</p>` : ''}
+              ${isSkipped ? `<p class="item-sub">Omitida (${d.loggedAt})</p>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            ${d.status === 'pending'
+              ? `<button class="btn btn-sm" data-act="skip" data-key="${d.doseKey}" type="button">Omitir</button>
+                 <button class="btn btn-tonal btn-sm" data-act="take" data-key="${d.doseKey}" type="button">Tomar</button>`
+              : d.status === 'skipped'
+                ? `<button class="btn btn-sm" data-act="undo" data-key="${d.doseKey}" type="button">Deshacer</button>
+                   <button class="btn btn-tonal btn-sm" data-act="take" data-key="${d.doseKey}" type="button">Tomar</button>`
+                : `<button class="btn btn-sm" data-act="undo" data-key="${d.doseKey}" type="button">Deshacer</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function attachDoseListeners(container) {
+      container.querySelectorAll('button[data-act]').forEach(b => {
+        b.onclick = () => {
+          const act = b.dataset.act;
+          logDose(b.dataset.key, act === 'take' ? 'taken' : (act === 'skip' ? 'skipped' : 'pending'));
+        };
+      });
+    }
+
+    function renderCalendarTab() {
+      const y = calMonthDate.getFullYear(), m = calMonthDate.getMonth();
+      const todayKey = toDateKey(new Date());
+      document.getElementById('cal-month-title').textContent = calMonthDate.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+      const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+      const offset = first.getDay() === 0 ? 6 : first.getDay() - 1;
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+      for (let day = 1; day <= last.getDate(); day++) {
+        const d = new Date(y, m, day);
+        const key = toDateKey(d);
+        const sum = getDaySummary(key);
+        const isSel = key === selectedDateKey;
+        let dot = 'transparent';
+        if (sum.total > 0) dot = sum.done === sum.total ? 'var(--success)' : (sum.done > 0 || key < todayKey ? 'var(--warning)' : 'var(--primary)');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cal-cell ${key === todayKey ? 'today' : ''} ${isSel ? 'selected' : ''}`;
+        btn.innerHTML = `<span>${day}</span><span class="dot" style="background:${dot}"></span>`;
+        btn.onclick = () => { selectedDateKey = key; renderCalendarTab(); };
+        grid.appendChild(btn);
+      }
+
+      const detail = document.getElementById('cal-day-detail');
+      const doses = getDosesForDate(selectedDateKey);
+      const title = parseDateKey(selectedDateKey).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (!doses.length) {
+        detail.innerHTML = `<div class="card-solo"><p class="summary-title">${title}</p><p class="summary-sub">Sin medicamentos programados.</p></div>`;
+      } else {
+        detail.innerHTML = `<p class="summary-title" style="margin:0 0 8px 6px;">${title}</p><div class="m3-group">${doses.map(renderDoseRow).join('')}</div>`;
+        attachDoseListeners(detail);
+      }
+    }
+
+    function renderMedsTab() {
+      const list = document.getElementById('meds-list');
+      const pMeds = getProfileMeds();
+      if (!pMeds.length) {
+        list.innerHTML = `<div class="card-solo" style="text-align:center;padding:28px;color:var(--muted);">Aún no registraste medicamentos en este perfil.</div>`;
+        return;
+      }
+      list.innerHTML = pMeds.map(med => `
+        <div class="m3-item clickable" data-edit-id="${med.id}" style="${med.active ? '' : 'opacity:0.6;'}">
+          <div class="item-left">
+            <div class="item-icon">${renderPillSVG(med.shape, med.color, 26)}</div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <p class="item-title">${escapeHtml(med.name)}</p>
+                ${renderStockChip(med)}
+              </div>
+              <p class="item-sub">${med.dose ? escapeHtml(med.dose) + ' · ' : ''}${describeFrequency(med)} · ${(med.times || []).join(', ')}</p>
+              ${med.notes ? `<p class="item-sub">${escapeHtml(med.notes)}</p>` : ''}
+            </div>
+          </div>
+          <button type="button" class="m3-switch ${med.active ? 'on' : ''}" data-toggle-id="${med.id}" aria-label="Activar o pausar">
+            <span class="m3-switch-thumb">${med.active ? '✓' : '✕'}</span>
+          </button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.m3-item[data-edit-id]').forEach(row => {
+        row.onclick = (e) => {
+          if (e.target.closest('.m3-switch')) return;
+          const med = state.medications.find(m => m.id === row.dataset.editId);
+          if (med) openMedModal(med);
+        };
+      });
+      list.querySelectorAll('.m3-switch[data-toggle-id]').forEach(sw => {
+        sw.onclick = (e) => {
+          e.stopPropagation();
+          const med = state.medications.find(m => m.id === sw.dataset.toggleId);
+          if (!med) return;
+          med.active = !med.active;
+          saveStateObj(state);
+          renderAll();
+        };
+      });
+    }
+
+    function estimateStockRunout(med) {
+      let remaining = round2(Number(med.stockCount) || 0);
+      if (remaining <= 0) return { daysLeft: 0, untilText: 'Sin stock' };
+      const perTake = Math.max(0.25, Number(med.dosePerTake) || 1);
+      const today = new Date();
+      const todayKey = toDateKey(today);
+      let lastDate = today;
+
+      for (let offset = 0; offset <= 730; offset++) {
+        const d = addDays(today, offset);
+        const key = toDateKey(d);
+        if (!isMedScheduledOnDate(med, key)) continue;
+
+        let dosesToday = 0;
+        for (const time of (med.times || [])) {
+          if (offset === 0) {
+            const log = state.logs[`${todayKey}|${med.id}|${time}`];
+            if (log && (log.status === 'taken' || log.status === 'skipped')) continue;
+          }
+          dosesToday++;
+        }
+        if (dosesToday === 0) continue;
+
+        const needed = round2(dosesToday * perTake);
+        if (remaining >= needed) {
+          remaining = round2(remaining - needed);
+          lastDate = d;
+          if (remaining === 0) {
+            return formatRunout(today, lastDate);
+          }
+        } else {
+          return formatRunout(today, lastDate);
+        }
+      }
+      return { daysLeft: 730, untilText: 'Más de 2 años' };
+    }
+
+    function formatRunout(today, lastDate) {
+      const daysLeft = Math.max(0, Math.round((lastDate - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000));
+      const sameYear = lastDate.getFullYear() === today.getFullYear();
+      const dateStr = lastDate.toLocaleDateString('es-AR', sameYear
+        ? { day: 'numeric', month: 'short' }
+        : { day: 'numeric', month: 'short', year: 'numeric' });
+      return { daysLeft, untilText: `Hasta ${dateStr}` };
+    }
+
+    function renderStockTab() {
+      const summaryEl = document.getElementById('stock-summary');
+      const listEl = document.getElementById('stock-list');
+      const docBox = document.getElementById('stock-doctor-box');
+
+      const meds = [...getProfileMeds()].sort((a, b) => (Number(a.stockCount) || 0) - (Number(b.stockCount) || 0));
+      const lowMeds = getLowStockMeds();
+      const okCount = meds.filter(m => m.active && Number(m.stockCount) > Number(m.lowStockThreshold || 7)).length;
+
+      summaryEl.innerHTML = `
+        <div class="summary-row">
+          <div>
+            <p class="summary-title">Control de stock</p>
+            <p class="summary-sub">${okCount} con stock suficiente · ${lowMeds.length} por reponer</p>
+          </div>
+          ${lowMeds.length > 0 ? `<button id="btn-stock-doc" class="btn btn-sm btn-tonal" type="button">Pedir (${lowMeds.length})</button>` : ''}
+        </div>
+      `;
+      if (lowMeds.length > 0) {
+        document.getElementById('btn-stock-doc').onclick = openDoctorModal;
+      }
+
+      if (!meds.length) {
+        listEl.innerHTML = `<div class="card-solo" style="text-align:center;padding:28px;color:var(--muted);">No hay medicamentos registrados.</div>`;
+        docBox.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = meds.map(med => {
+        const runout = med.active ? estimateStockRunout(med) : null;
+        const reachText = med.active
+          ? (runout.daysLeft > 0 ? `${runout.untilText} (~${runout.daysLeft} día${runout.daysLeft === 1 ? '' : 's'})` : runout.untilText)
+          : 'Pausado';
+        const step = Number(med.dosePerTake || 1) < 1 ? 0.5 : 1;
+        return `
+          <div class="m3-item clickable" data-stock-edit="${med.id}" style="${med.active ? '' : 'opacity:0.6;'}">
+            <div class="item-left">
+              <div class="item-icon">${renderPillSVG(med.shape, med.color, 26)}</div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <p class="item-title">${escapeHtml(med.name)}</p>
+                  ${renderStockChip(med)}
+                </div>
+                <p class="item-sub">${med.dose ? escapeHtml(med.dose) + ' · ' : ''}<strong>${reachText}</strong> · ${formatQty(med.dosePerTake || 1)}/toma</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <button class="circle-btn" style="width:32px;height:32px;font-weight:700;" data-stock-delta="-${step}" data-id="${med.id}" type="button">−</button>
+              <button class="circle-btn" style="width:32px;height:32px;font-weight:700;" data-stock-delta="${step}" data-id="${med.id}" type="button">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.m3-item[data-stock-edit]').forEach(row => {
+        row.onclick = (e) => {
+          if (e.target.closest('button[data-stock-delta]')) return;
+          const med = state.medications.find(m => m.id === row.dataset.stockEdit);
+          if (med) openMedModal(med);
+        };
+      });
+
+      listEl.querySelectorAll('button[data-stock-delta]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const med = state.medications.find(m => m.id === btn.dataset.id);
+          if (!med) return;
+          const delta = Number(btn.dataset.stockDelta);
+          med.stockCount = Math.max(0, round2((Number(med.stockCount) || 0) + delta));
+          saveStateObj(state);
+          renderAll();
+        };
+      });
+
+      if (lowMeds.length > 0) {
+        docBox.classList.remove('hidden');
+        docBox.innerHTML = `
+          <div class="card-solo" style="background:var(--warning-container);color:var(--warning-fg);">
+            <div class="summary-row">
+              <div>
+                <p class="summary-title" style="font-size:15px;">Para pedir al médico (${lowMeds.length})</p>
+                <p class="summary-sub" style="color:var(--warning-fg);opacity:0.9;">${lowMeds.map(m => `${m.name} (${formatQty(m.stockCount)})`).join(' · ')}</p>
+              </div>
+              <button id="btn-stock-copy-doc" class="btn btn-sm" style="background:var(--card);color:var(--fg);" type="button">Copiar</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-stock-copy-doc').onclick = () => {
+          const text = 'Hola Doc, necesito receta para:\n' + lowMeds.map(m =>
+            `- ${m.name}${m.dose ? ' ' + m.dose : ''}${m.notes ? ' (' + m.notes + ')' : ''} [quedan ${formatQty(m.stockCount)}]`
+          ).join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+              document.getElementById('btn-stock-copy-doc').textContent = '✓ Copiado';
+            }).catch(() => {});
+          }
+        };
+      } else {
+        docBox.classList.add('hidden');
+      }
+    }
+
+    function openDoctorModal() {
+      const lowMeds = getLowStockMeds();
+      const body = document.getElementById('doctor-list-body');
+      document.getElementById('copy-feedback').classList.add('hidden');
+      if (!lowMeds.length) {
+        body.innerHTML = `<div class="card-solo" style="margin:0;background:var(--bg);text-align:center;color:var(--muted);">¡Tienes stock suficiente de todos tus medicamentos!</div>`;
+      } else {
+        body.innerHTML = lowMeds.map(m => `
+          <div class="m3-item" style="background:var(--bg);">
+            <div class="item-left">
+              <div class="item-icon">${renderPillSVG(m.shape, m.color, 24)}</div>
+              <div style="min-width:0;">
+                <p class="item-title">${escapeHtml(m.name)} ${m.dose ? `<span style="font-weight:400;color:var(--muted);">(${escapeHtml(m.dose)})</span>` : ''}</p>
+                <p class="item-sub">${m.notes ? escapeHtml(m.notes) + ' · ' : ''}Quedan <strong>${m.stockCount}</strong> comp.</p>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-tonal" data-refill-id="${m.id}" type="button">Editar</button>
+          </div>
+        `).join('');
+        body.querySelectorAll('button[data-refill-id]').forEach(b => {
+          b.onclick = () => {
+            closeDoctorModal();
+            const med = state.medications.find(x => x.id === b.dataset.refillId);
+            if (med) openMedModal(med);
+          };
+        });
+      }
+      document.getElementById('doctor-modal').classList.add('open');
+    }
+    function closeDoctorModal() { document.getElementById('doctor-modal').classList.remove('open'); }
+
+    let fShape = 'capsule', fColor = 'blue', fWeekdays = [1,2,3,4,5,6,0], fTimes = ['08:00'];
+    function openMedModal(med = null) {
+      document.getElementById('med-modal-title').textContent = med ? 'Editar medicamento' : 'Nuevo medicamento';
+      document.getElementById('med-id').value = med ? med.id : '';
+      document.getElementById('med-name').value = med ? med.name : '';
+      document.getElementById('med-dose').value = med ? (med.dose || '') : '';
+      document.getElementById('med-stock').value = med ? (med.stockCount ?? 30) : 30;
+      document.getElementById('med-threshold').value = med ? (med.lowStockThreshold ?? 7) : 7;
+      document.getElementById('med-per-take').value = med ? (med.dosePerTake ?? 1) : 1;
+      document.getElementById('med-notes').value = med ? (med.notes || '') : '';
+      document.getElementById('med-freq-type').value = med ? med.freqType : 'daily';
+      document.getElementById('med-interval-days').value = med ? (med.intervalDays || 2) : 2;
+      document.getElementById('med-start-date').value = med ? (med.startDate || toDateKey(new Date())) : toDateKey(new Date());
+      document.getElementById('btn-delete-med').classList.toggle('hidden', !med);
+      fShape = med ? med.shape : 'capsule';
+      fColor = med ? med.color : 'blue';
+      fWeekdays = med && med.weekdays ? [...med.weekdays] : [1,2,3,4,5,6,0];
+      fTimes = med && med.times && med.times.length ? [...med.times] : ['08:00'];
+      renderPickers();
+      updateFreqBoxes();
+      document.getElementById('med-modal').classList.add('open');
+    }
+    function closeMedModal() { document.getElementById('med-modal').classList.remove('open'); }
+    function updateFreqBoxes() {
+      const v = document.getElementById('med-freq-type').value;
+      document.getElementById('freq-weekdays-box').classList.toggle('hidden', v !== 'weekdays');
+      document.getElementById('freq-interval-box').classList.toggle('hidden', v !== 'interval');
+    }
+    function renderPickers() {
+      const sp = document.getElementById('shape-picker');
+      sp.innerHTML = SHAPES.map(s => `<button type="button" class="shape-btn ${fShape === s.id ? 'active' : ''}" data-s="${s.id}">${renderPillSVG(s.id, fColor, 26)}</button>`).join('');
+      sp.querySelectorAll('button').forEach(b => b.onclick = () => { fShape = b.dataset.s; renderPickers(); });
+
+      const cp = document.getElementById('color-picker');
+      cp.innerHTML = COLORS.map(c => `<button type="button" class="color-dot ${fColor === c.id ? 'active' : ''}" data-c="${c.id}" style="background:${c.hex};"></button>`).join('');
+      cp.querySelectorAll('button').forEach(b => b.onclick = () => { fColor = b.dataset.c; renderPickers(); });
+
+      const wt = document.getElementById('weekday-toggles');
+      wt.innerHTML = WEEKDAYS_MON_FIRST.map(w => `<button type="button" class="wday-btn ${fWeekdays.includes(w.day) ? 'active' : ''}" data-w="${w.day}">${w.name}</button>`).join('');
+      wt.querySelectorAll('button').forEach(b => b.onclick = () => {
+        const d = Number(b.dataset.w);
+        if (fWeekdays.includes(d)) { if (fWeekdays.length > 1) fWeekdays = fWeekdays.filter(x => x !== d); }
+        else fWeekdays.push(d);
+        renderPickers();
+      });
+
+      const tl = document.getElementById('times-list');
+      tl.innerHTML = fTimes.map((t, i) => `<div class="time-chip-edit"><input type="time" value="${t}" data-ti="${i}" />${fTimes.length > 1 ? `<button type="button" data-td="${i}" style="border:none;background:none;color:var(--danger);cursor:pointer;">✕</button>` : ''}</div>`).join('');
+      tl.querySelectorAll('input').forEach(inp => inp.onchange = () => { fTimes[Number(inp.dataset.ti)] = inp.value; });
+      tl.querySelectorAll('button').forEach(b => b.onclick = () => { fTimes.splice(Number(b.dataset.td), 1); renderPickers(); });
+    }
+
+    function checkNativeAlarm() {
+      if (!window.AndroidBridge || !window.AndroidBridge.getActiveAlarmInfo) return;
+      try {
+        const info = JSON.parse(window.AndroidBridge.getActiveAlarmInfo());
+        if (info.isRinging) {
+          activeAlarmDoseKeys = JSON.parse(info.doseKeysJson || '[]');
+          document.getElementById('alarm-time-title').textContent = info.title || 'Recordatorio de medicación';
+          document.getElementById('alarm-meds-list').innerHTML = `<div class="card-solo" style="margin:0;background:var(--bg);"><strong>${escapeHtml(info.body || 'Medicación programada')}</strong></div>`;
+          document.getElementById('alarm-modal').classList.add('open');
+        } else {
+          document.getElementById('alarm-modal').classList.remove('open');
+        }
+      } catch {}
+    }
+
+    window.onAndroidResume = function() {
+      state = loadState();
+      renderAll();
+      checkNativeAlarm();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { activeTab = b.dataset.tab; renderAll(); });
+    document.getElementById('btn-prev-week').onclick = () => { weekStart = addDays(weekStart, -7); renderTodayTab(); };
+    document.getElementById('btn-next-week').onclick = () => { weekStart = addDays(weekStart, 7); renderTodayTab(); };
+    document.getElementById('btn-go-today').onclick = () => { const n = new Date(); selectedDateKey = toDateKey(n); weekStart = getMondayOfWeek(n); renderTodayTab(); };
+    document.getElementById('btn-prev-month').onclick = () => { calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() - 1, 1); renderCalendarTab(); };
+    document.getElementById('btn-next-month').onclick = () => { calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + 1, 1); renderCalendarTab(); };
+    document.getElementById('btn-add-med').onclick = () => {
+      if (!isProUser() && getProfileMeds().length >= MAX_FREE_MEDS) {
+        openProModal(`El plan Gratis permite hasta ${MAX_FREE_MEDS} medicamentos. Desbloquea Pro con un único pago para agregar ilimitados.`);
+        return;
+      }
+      openMedModal();
+    };
+    document.getElementById('btn-close-med-modal').onclick = closeMedModal;
+    document.getElementById('btn-cancel-med').onclick = closeMedModal;
+    document.getElementById('med-freq-type').onchange = updateFreqBoxes;
+    document.getElementById('btn-add-time').onclick = () => { fTimes.push('20:00'); renderPickers(); };
+    document.getElementById('btn-doctor-list').onclick = openDoctorModal;
+    document.getElementById('btn-open-doctor-from-banner').onclick = openDoctorModal;
+    document.getElementById('btn-close-doctor-modal').onclick = closeDoctorModal;
+    document.getElementById('btn-close-doctor-ok').onclick = closeDoctorModal;
+
+    document.getElementById('btn-copy-doctor-list').onclick = () => {
+      const lowMeds = getLowStockMeds();
+      if (!lowMeds.length) return;
+      const text = 'Hola Doc, necesito receta para:\n' + lowMeds.map(m =>
+        `- ${m.name}${m.dose ? ' ' + m.dose : ''}${m.notes ? ' (' + m.notes + ')' : ''} [quedan ${m.stockCount}]`
+      ).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          document.getElementById('copy-feedback').classList.remove('hidden');
+        }).catch(() => {});
+      }
+    };
+
+    document.getElementById('btn-delete-med').onclick = () => {
+      const id = document.getElementById('med-id').value;
+      if (!id) return;
+      state.medications = state.medications.filter(m => m.id !== id);
+      saveStateObj(state);
+      closeMedModal();
+      renderAll();
+    };
+
+    document.querySelectorAll('#per-take-presets button').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('med-per-take').value = b.dataset.pertake;
+      };
+    });
+
+    document.getElementById('med-form').onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('med-id').value;
+      const name = document.getElementById('med-name').value.trim();
+      if (!name) return;
+      const medData = {
+        id: id || 'med-' + Date.now(),
+        profileId: state.activeProfileId || 'default',
+        name,
+        dose: document.getElementById('med-dose').value.trim(),
+        stockCount: Math.max(0, round2(Number(document.getElementById('med-stock').value) || 0)),
+        lowStockThreshold: Math.max(0.5, round2(Number(document.getElementById('med-threshold').value) || 7)),
+        dosePerTake: Math.max(0.25, round2(Number(document.getElementById('med-per-take').value) || 1)),
+        shape: fShape, color: fColor,
+        freqType: document.getElementById('med-freq-type').value,
+        weekdays: [...fWeekdays],
+        intervalDays: Math.max(2, Number(document.getElementById('med-interval-days').value) || 2),
+        startDate: document.getElementById('med-start-date').value || toDateKey(new Date()),
+        times: [...new Set(fTimes.filter(Boolean))].sort(),
+        notes: document.getElementById('med-notes').value.trim(),
+        active: true
+      };
+      if (id) {
+        const idx = state.medications.findIndex(m => m.id === id);
+        if (idx >= 0) {
+          medData.active = state.medications[idx].active;
+          medData.profileId = state.medications[idx].profileId || state.activeProfileId || 'default';
+          state.medications[idx] = medData;
+        }
+      } else {
+        state.medications.push(medData);
+      }
+      saveStateObj(state);
+      closeMedModal();
+      renderAll();
+    };
+
+    function updateAlarmSnoozeButtons() {
+      const customMin = Number(state.settings?.snoozeMinutes) || 30;
+      const customBtn = document.getElementById('btn-alarm-snooze-custom');
+      if (![5, 30, 60].includes(customMin)) {
+        customBtn.textContent = customMin >= 60 && customMin % 60 === 0 ? `${customMin / 60} h` : `${customMin} min`;
+        customBtn.dataset.snoozeMin = String(customMin);
+        customBtn.classList.remove('hidden');
+      } else {
+        customBtn.classList.add('hidden');
+      }
+      document.querySelectorAll('#alarm-snooze-row button[data-snooze-min]').forEach(b => {
+        const isDef = Number(b.dataset.snoozeMin) === customMin;
+        b.classList.toggle('btn-tonal', isDef);
+      });
+    }
+
+    function snoozeCurrentAlarm(minutes) {
+      const title = document.getElementById('alarm-time-title').textContent;
+      const body = document.getElementById('alarm-meds-list').textContent;
+      if (window.AndroidBridge && window.AndroidBridge.snoozeAlarm) {
+        window.AndroidBridge.snoozeAlarm(title, body, JSON.stringify(activeAlarmDoseKeys), minutes);
+      }
+      document.getElementById('alarm-modal').classList.remove('open');
+    }
+
+    function renderProfileModal() {
+      const list = document.getElementById('profile-list');
+      const profiles = state.profiles || [{ id: 'default', name: 'Mi perfil' }];
+      list.innerHTML = profiles.map(p => {
+        const count = state.medications.filter(m => (m.profileId || 'default') === p.id).length;
+        const isActive = p.id === state.activeProfileId;
+        return `
+          <div class="m3-item clickable" data-select-profile="${p.id}" style="background:var(--bg);">
+            <div>
+              <p class="item-title">${escapeHtml(p.name)} ${isActive ? '<span class="chip" style="background:var(--primary-container);color:var(--primary-container-fg);">Activo</span>' : ''}</p>
+              <p class="item-sub">${count} medicamento${count === 1 ? '' : 's'}</p>
+            </div>
+            ${p.id !== 'default' ? `<button class="btn btn-sm btn-danger" data-del-profile="${p.id}" type="button">Eliminar</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-select-profile]').forEach(row => {
+        row.onclick = (e) => {
+          if (e.target.closest('[data-del-profile]')) return;
+          state.activeProfileId = row.dataset.selectProfile;
+          saveStateObj(state);
+          document.getElementById('profile-modal').classList.remove('open');
+          renderAll();
+        };
+      });
+      list.querySelectorAll('[data-del-profile]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const pid = btn.dataset.delProfile;
+          state.profiles = state.profiles.filter(p => p.id !== pid);
+          state.medications = state.medications.filter(m => (m.profileId || 'default') !== pid);
+          if (state.activeProfileId === pid) state.activeProfileId = 'default';
+          saveStateObj(state);
+          renderProfileModal();
+          renderAll();
+        };
+      });
+    }
+
+    const MAX_FREE_MEDS = 3;
+    const MAX_FREE_PROFILES = 1;
+
+    function isProUser() {
+      if (window.AndroidBridge && window.AndroidBridge.isPro) {
+        return !!window.AndroidBridge.isPro();
+      }
+      return localStorage.getItem('meds_pro_test') === 'true';
+    }
+
+    function updateProUI() {
+      const pro = isProUser();
+      const title = document.getElementById('settings-plan-title');
+      const sub = document.getElementById('settings-plan-sub');
+      const testBtn = document.getElementById('btn-toggle-test-pro');
+      if (title && sub) {
+        title.textContent = pro ? 'Mis Medicamentos Pro ✓' : 'Plan Gratis';
+        sub.textContent = pro ? 'Medicamentos, perfiles y respaldos ilimitados' : `Hasta ${MAX_FREE_MEDS} medicamentos y ${MAX_FREE_PROFILES} perfil`;
+      }
+      if (testBtn) {
+        testBtn.textContent = pro ? 'Modo prueba: Volver a Gratis' : 'Modo prueba: Activar Pro';
+      }
+    }
+
+    function openProModal(reason = '') {
+      const reasonEl = document.getElementById('pro-reason-text');
+      reasonEl.textContent = reason || 'Desbloquea todas las funciones con un único pago, sin suscripciones mensuales.';
+      document.getElementById('pro-status-feedback').classList.add('hidden');
+      updateProUI();
+      document.getElementById('pro-modal').classList.add('open');
+    }
+
+    window.onProStatusChanged = function(isPro) {
+      updateProUI();
+      const fb = document.getElementById('pro-status-feedback');
+      fb.textContent = isPro ? '✓ Versión Pro activada' : 'Plan Gratis activado (modo prueba)';
+      fb.classList.remove('hidden');
+    };
+
+    document.getElementById('btn-close-pro').onclick = () => document.getElementById('pro-modal').classList.remove('open');
+    document.getElementById('btn-open-pro-from-settings').onclick = () => {
+      document.getElementById('settings-modal').classList.remove('open');
+      openProModal();
+    };
+    document.getElementById('btn-buy-pro').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.buyPro) {
+        window.AndroidBridge.buyPro();
+      } else {
+        localStorage.setItem('meds_pro_test', 'true');
+        window.onProStatusChanged(true);
+      }
+    };
+    document.getElementById('btn-restore-pro').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.restorePro) {
+        window.AndroidBridge.restorePro();
+      }
+    };
+    document.getElementById('btn-toggle-test-pro').onclick = () => {
+      const next = !isProUser();
+      if (window.AndroidBridge && window.AndroidBridge.setTestPro) {
+        window.AndroidBridge.setTestPro(next);
+      } else {
+        localStorage.setItem('meds_pro_test', String(next));
+        window.onProStatusChanged(next);
+      }
+    };
+
+    document.getElementById('btn-profile-pill').onclick = () => {
+      renderProfileModal();
+      document.getElementById('profile-modal').classList.add('open');
+    };
+    document.getElementById('btn-close-profile').onclick = () => document.getElementById('profile-modal').classList.remove('open');
+    document.getElementById('btn-add-profile').onclick = () => {
+      const profiles = state.profiles || [{ id: 'default', name: 'Mi perfil' }];
+      if (!isProUser() && profiles.length >= MAX_FREE_PROFILES) {
+        document.getElementById('profile-modal').classList.remove('open');
+        openProModal('El plan Gratis incluye 1 perfil. Pásate a Pro para agregar perfiles familiares.');
+        return;
+      }
+      const inp = document.getElementById('new-profile-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      const newProf = { id: 'prof-' + Date.now(), name };
+      state.profiles = profiles;
+      state.profiles.push(newProf);
+      state.activeProfileId = newProf.id;
+      inp.value = '';
+      saveStateObj(state);
+      document.getElementById('profile-modal').classList.remove('open');
+      renderAll();
+    };
+
+    document.getElementById('btn-settings').onclick = () => {
+      const cur = Number(state.settings?.snoozeMinutes) || 30;
+      document.getElementById('setting-snooze-min').value = cur;
+      document.getElementById('setting-alarm-sound').value = state.settings?.alarmSound || 'beep';
+      document.querySelectorAll('#snooze-presets button').forEach(b => {
+        b.classList.toggle('btn-tonal', Number(b.dataset.snoozePreset) === cur);
+      });
+      document.getElementById('import-box').classList.add('hidden');
+      document.getElementById('import-msg').classList.add('hidden');
+      updateProUI();
+      document.getElementById('settings-modal').classList.add('open');
+    };
+    document.getElementById('btn-close-settings').onclick = () => document.getElementById('settings-modal').classList.remove('open');
+    document.getElementById('btn-cancel-settings').onclick = () => document.getElementById('settings-modal').classList.remove('open');
+    document.querySelectorAll('#snooze-presets button').forEach(b => {
+      b.onclick = () => {
+        const v = Number(b.dataset.snoozePreset);
+        document.getElementById('setting-snooze-min').value = v;
+        document.querySelectorAll('#snooze-presets button').forEach(x => x.classList.toggle('btn-tonal', x === b));
+      };
+    });
+    document.getElementById('btn-save-settings').onclick = () => {
+      const val = Math.max(1, Math.min(240, Number(document.getElementById('setting-snooze-min').value) || 30));
+      const sound = document.getElementById('setting-alarm-sound').value || 'beep';
+      state.settings = { ...(state.settings || {}), snoozeMinutes: val, alarmSound: sound };
+      saveStateObj(state);
+      updateAlarmSnoozeButtons();
+      document.getElementById('settings-modal').classList.remove('open');
+    };
+
+    document.getElementById('btn-battery-settings').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.openBatterySettings) {
+        window.AndroidBridge.openBatterySettings();
+      }
+    };
+    function restoreBackupJson(raw) {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.medications)) throw new Error('invalid');
+      ensureStockDefaults(parsed.medications);
+      state = {
+        medications: parsed.medications,
+        logs: parsed.logs || {},
+        profiles: Array.isArray(parsed.profiles) && parsed.profiles.length ? parsed.profiles : [{ id: 'default', name: 'Mi perfil' }],
+        activeProfileId: parsed.activeProfileId || 'default',
+        settings: parsed.settings || { snoozeMinutes: 30, alarmSound: 'beep' },
+        rxImportedV1: true
+      };
+      saveStateObj(state);
+      updateAlarmSnoozeButtons();
+      renderAll();
+    }
+
+    function showBackupStatus(text, ok) {
+      const el = document.getElementById('backup-status-msg');
+      el.textContent = text;
+      el.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      el.classList.remove('hidden');
+    }
+
+    window.onBackupSaved = function(ok) {
+      showBackupStatus(ok ? '✓ Respaldo guardado correctamente' : 'No se pudo guardar el respaldo.', ok);
+    };
+
+    window.onBackupLoaded = function(raw) {
+      if (!raw) return showBackupStatus('No se pudo leer el archivo.', false);
+      try {
+        restoreBackupJson(raw);
+        showBackupStatus('✓ Respaldo restaurado desde archivo', true);
+      } catch {
+        showBackupStatus('El archivo seleccionado no es un respaldo válido.', false);
+      }
+    };
+
+    document.getElementById('btn-drive-save').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.saveBackupToDrive) {
+        window.AndroidBridge.saveBackupToDrive();
+      } else if (window.AndroidBridge && window.AndroidBridge.shareBackup) {
+        window.AndroidBridge.shareBackup(JSON.stringify(state));
+      }
+    };
+    document.getElementById('btn-drive-load').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.openBackupFromDrive) {
+        window.AndroidBridge.openBackupFromDrive();
+      }
+    };
+    document.getElementById('btn-toggle-import').onclick = () => {
+      document.getElementById('import-box').classList.toggle('hidden');
+    };
+    document.getElementById('btn-confirm-import').onclick = () => {
+      const msg = document.getElementById('import-msg');
+      try {
+        const raw = document.getElementById('import-json-text').value.trim();
+        restoreBackupJson(raw);
+        msg.textContent = '✓ Respaldo restaurado correctamente';
+        msg.style.color = 'var(--success)';
+        msg.classList.remove('hidden');
+      } catch {
+        msg.textContent = 'El texto ingresado no es un respaldo válido.';
+        msg.style.color = 'var(--danger)';
+        msg.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('btn-test-alarm').onclick = () => {
+      const todayKey = toDateKey(new Date());
+      const doses = getDosesForDate(todayKey);
+      const pending = doses.filter(d => d.status === 'pending');
+      const target = pending[0] || (state.medications[0] ? { doseKey: `${todayKey}|${state.medications[0].id}|${state.medications[0].times[0]||'08:00'}`, med: state.medications[0], time: state.medications[0].times[0]||'08:00' } : null);
+      if (!target) return alert('Agrega un medicamento primero.');
+      const title = `Medicación (${target.time})`;
+      const body = `${target.med.name}${target.med.dose ? ' (' + target.med.dose + ')' : ''}`;
+      const keysJson = JSON.stringify([target.doseKey]);
+      if (window.AndroidBridge && window.AndroidBridge.triggerTestAlarm) {
+        window.AndroidBridge.triggerTestAlarm(title, body, keysJson);
+      }
+      activeAlarmDoseKeys = [target.doseKey];
+      document.getElementById('alarm-time-title').textContent = title;
+      document.getElementById('alarm-meds-list').innerHTML = `<div class="card-solo" style="margin:0;background:var(--bg);"><strong>${escapeHtml(body)}</strong></div>`;
+      updateAlarmSnoozeButtons();
+      document.getElementById('alarm-modal').classList.add('open');
+    };
+
+    document.getElementById('btn-alarm-take-all').onclick = () => {
+      const t = nowTimeStr();
+      activeAlarmDoseKeys.forEach(k => {
+        const prev = state.logs[k]?.status || 'pending';
+        if (prev !== 'taken') adjustStockForDoseKey(k, -1);
+        state.logs[k] = { status: 'taken', loggedAt: t };
+      });
+      saveStateObj(state);
+      if (window.AndroidBridge && window.AndroidBridge.stopAlarm) window.AndroidBridge.stopAlarm();
+      document.getElementById('alarm-modal').classList.remove('open');
+      renderAll();
+    };
+    document.getElementById('btn-alarm-later').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.stopAlarm) window.AndroidBridge.stopAlarm();
+      document.getElementById('alarm-modal').classList.remove('open');
+      renderAll();
+    };
+    document.querySelectorAll('#alarm-snooze-row button').forEach(b => {
+      b.onclick = () => {
+        const mins = Number(b.dataset.snoozeMin) || 30;
+        snoozeCurrentAlarm(mins);
+      };
+    });
+    document.getElementById('btn-alarm-skip').onclick = () => {
+      const t = nowTimeStr();
+      activeAlarmDoseKeys.forEach(k => { state.logs[k] = { status: 'skipped', loggedAt: t }; });
+      saveStateObj(state);
+      if (window.AndroidBridge && window.AndroidBridge.stopAlarm) window.AndroidBridge.stopAlarm();
+      document.getElementById('alarm-modal').classList.remove('open');
+      renderAll();
+    };
+
+    setInterval(checkNativeAlarm, 2000);
+    updateAlarmSnoozeButtons();
+    renderAll();
+    checkNativeAlarm();
+  </script>
+</body>
+</html>
