@@ -5,7 +5,7 @@ SDK=/opt/android-sdk
 BT="$SDK/build-tools/35.0.0"
 PLATFORM="$SDK/platforms/android-35/android.jar"
 
-PROJ=/home/antigravity/MedicamentosApp
+PROJ="$(cd "$(dirname "$0")" && pwd)"
 APP="$PROJ/app/src/main"
 BUILD="$PROJ/build_cli"
 
