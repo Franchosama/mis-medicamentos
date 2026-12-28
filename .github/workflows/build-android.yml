@@ -18,14 +18,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 35 platform and build-tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Ensure Android 35 platform and build-tools
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build & sign APK
         run: |
+          sed -i "s|SDK=/opt/android-sdk|SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}|" build_apk.sh
           chmod +x build_apk.sh
           ./build_apk.sh
 
