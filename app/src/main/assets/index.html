@@ -500,6 +500,7 @@
             <button type="button" class="btn btn-sm" data-pertake="2">2 / toma</button>
           </div>
           <div class="picker-row" id="box-size-presets">
+            <button type="button" class="btn btn-sm" data-boxsize="24">Caja x24</button>
             <button type="button" class="btn btn-sm" data-boxsize="28">Caja x28</button>
             <button type="button" class="btn btn-sm" data-boxsize="30">Caja x30</button>
             <button type="button" class="btn btn-sm" data-boxsize="50">Caja x50</button>
@@ -744,11 +745,22 @@
         <button id="btn-refill-2box" class="btn btn-tonal" type="button" style="width:100%;justify-content:center;padding:11px;"></button>
       </div>
       <div class="field" style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:0;">
-        <label for="refill-custom-qty">O sumar otra cantidad</label>
-        <div style="display:flex;gap:8px;">
+        <label for="refill-custom-qty">O elegir / sumar otra cantidad</label>
+        <div class="picker-row" id="refill-presets" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" data-refill-preset="24">+24</button>
+          <button type="button" class="btn btn-sm" data-refill-preset="28">+28</button>
+          <button type="button" class="btn btn-sm" data-refill-preset="30">+30</button>
+          <button type="button" class="btn btn-sm" data-refill-preset="50">+50</button>
+          <button type="button" class="btn btn-sm" data-refill-preset="60">+60</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
           <input id="refill-custom-qty" class="input" type="number" step="any" min="0.5" max="999" value="30" style="flex:1;" />
           <button id="btn-refill-custom" class="btn btn-tonal" type="button">Sumar</button>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0;cursor:pointer;">
+          <input id="refill-save-boxsize" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--primary);" />
+          Guardar esta cantidad como tamaño de caja habitual
+        </label>
       </div>
     </div>
   </div>
@@ -1405,11 +1417,14 @@
       document.getElementById('refill-custom-qty').value = box;
       document.getElementById('refill-modal').classList.add('open');
     }
-    function applyRefill(qty) {
+    function applyRefill(qty, updateBoxSize = false) {
       const med = state.medications.find(m => m.id === refillMedId);
       if (!med) return;
       const add = Math.max(0.25, round2(Number(qty) || 0));
       med.stockCount = round2((Number(med.stockCount) || 0) + add);
+      if (updateBoxSize && document.getElementById('refill-save-boxsize').checked) {
+        med.boxSize = add;
+      }
       saveStateObj(state);
       document.getElementById('refill-modal').classList.remove('open');
       renderAll();
@@ -1417,15 +1432,22 @@
     document.getElementById('btn-close-refill').onclick = () => document.getElementById('refill-modal').classList.remove('open');
     document.getElementById('btn-refill-1box').onclick = () => {
       const med = state.medications.find(m => m.id === refillMedId);
-      applyRefill(med ? (Number(med.boxSize) || 30) : 30);
+      applyRefill(med ? (Number(med.boxSize) || 30) : 30, false);
     };
     document.getElementById('btn-refill-2box').onclick = () => {
       const med = state.medications.find(m => m.id === refillMedId);
-      applyRefill((med ? (Number(med.boxSize) || 30) : 30) * 2);
+      applyRefill((med ? (Number(med.boxSize) || 30) : 30) * 2, false);
     };
     document.getElementById('btn-refill-custom').onclick = () => {
-      applyRefill(document.getElementById('refill-custom-qty').value);
+      applyRefill(document.getElementById('refill-custom-qty').value, true);
     };
+    document.querySelectorAll('#refill-presets button').forEach(b => {
+      b.onclick = () => {
+        const val = Number(b.dataset.refillPreset);
+        document.getElementById('refill-custom-qty').value = val;
+        applyRefill(val, true);
+      };
+    });
 
     let doctorSelectedIds = new Set();
 
