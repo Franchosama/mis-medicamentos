@@ -122,7 +122,9 @@
     body.simple-mode .summary-sub { font-size: 15px; }
     body.simple-mode #btn-test-alarm { display: none; }
     body.simple-mode .simple-label { display: inline !important; }
-    body.simple-mode .header-actions .circle-btn { width: auto; padding: 0 12px; height: 42px; gap: 6px; font-size: 13px; font-weight: 600; }
+    body.simple-mode .header { flex-direction: column; align-items: stretch; gap: 10px; }
+    body.simple-mode .header-actions { justify-content: flex-start; flex-wrap: wrap; }
+    body.simple-mode .header-actions .circle-btn { width: auto; padding: 0 14px; height: 42px; gap: 6px; font-size: 14px; font-weight: 600; }
     .simple-label { display: none; }
 
     .tabs {
@@ -1425,27 +1427,65 @@
       applyRefill(document.getElementById('refill-custom-qty').value);
     };
 
+    let doctorSelectedIds = new Set();
+
     function openDoctorModal() {
+      const allActive = getProfileMeds().filter(m => m.active);
       const lowMeds = getLowStockMeds();
+      const lowIds = new Set(lowMeds.map(m => m.id));
+      doctorSelectedIds = new Set(lowMeds.map(m => m.id));
+
       const body = document.getElementById('doctor-list-body');
       document.getElementById('copy-feedback').classList.add('hidden');
-      if (!lowMeds.length) {
-        body.innerHTML = `<div class="card-solo" style="margin:0;background:var(--bg);text-align:center;color:var(--muted);">¡Tienes stock suficiente de todos tus medicamentos!</div>`;
+
+      if (!allActive.length) {
+        body.innerHTML = `<div class="card-solo" style="margin:0;background:var(--bg);text-align:center;color:var(--muted);">No hay medicamentos activos en este perfil.</div>`;
       } else {
-        body.innerHTML = lowMeds.map(m => `
-          <div class="m3-item" style="background:var(--bg);">
-            <div class="item-left">
-              <div class="item-icon">${renderPillSVG(m.shape, m.color, 24)}</div>
-              <div style="min-width:0;">
-                <p class="item-title">${escapeHtml(m.name)} ${m.dose ? `<span style="font-weight:400;color:var(--muted);">(${escapeHtml(m.dose)})</span>` : ''}</p>
-                <p class="item-sub">${m.notes ? escapeHtml(m.notes) + ' · ' : ''}Quedan <strong>${formatQty(m.stockCount)}</strong> comp.</p>
+        const otherMeds = allActive.filter(m => !lowIds.has(m.id));
+        const renderDocRow = (m, isLow) => {
+          const runout = estimateStockRunout(m);
+          const checked = doctorSelectedIds.has(m.id);
+          return `
+            <div class="m3-item clickable" data-doc-toggle="${m.id}" style="background:var(--bg);">
+              <div class="item-left">
+                <input type="checkbox" ${checked ? 'checked' : ''} data-doc-cb="${m.id}" style="width:18px;height:18px;accent-color:var(--primary);flex-shrink:0;" />
+                <div class="item-icon">${renderPillSVG(m.shape, m.color, 24)}</div>
+                <div style="min-width:0;">
+                  <p class="item-title">${escapeHtml(m.name)} ${m.dose ? `<span style="font-weight:400;color:var(--muted);">(${escapeHtml(m.dose)})</span>` : ''}</p>
+                  <p class="item-sub">Quedan <strong>${formatQty(m.stockCount)}</strong> · ${runout.untilText}${isLow ? ' · Stock bajo' : ''}</p>
+                </div>
               </div>
+              <button class="btn btn-sm btn-tonal" data-refill-id="${m.id}" type="button">Reponer</button>
             </div>
-            <button class="btn btn-sm btn-tonal" data-refill-id="${m.id}" type="button">Reponer</button>
-          </div>
-        `).join('');
+          `;
+        };
+
+        let html = '';
+        if (lowMeds.length) {
+          html += lowMeds.map(m => renderDocRow(m, true)).join('');
+        } else {
+          html += `<div class="card-solo" style="margin:0 0 8px;background:var(--bg);text-align:center;color:var(--muted);padding:12px;">No hay medicamentos por debajo del mínimo, pero puedes marcar los que quieras pedir:</div>`;
+        }
+        if (otherMeds.length) {
+          html += `<p style="font-size:12px;color:var(--muted);font-weight:600;margin:10px 4px 4px;">Agregar otros al pedido:</p>`;
+          html += otherMeds.map(m => renderDocRow(m, false)).join('');
+        }
+        body.innerHTML = html;
+
+        body.querySelectorAll('.m3-item[data-doc-toggle]').forEach(row => {
+          row.onclick = (e) => {
+            if (e.target.closest('button[data-refill-id]')) return;
+            const id = row.dataset.docToggle;
+            const cb = row.querySelector(`input[data-doc-cb="${id}"]`);
+            if (e.target !== cb) cb.checked = !cb.checked;
+            if (cb.checked) doctorSelectedIds.add(id);
+            else doctorSelectedIds.delete(id);
+          };
+        });
+
         body.querySelectorAll('button[data-refill-id]').forEach(b => {
-          b.onclick = () => {
+          b.onclick = (e) => {
+            e.stopPropagation();
             closeDoctorModal();
             const med = state.medications.find(x => x.id === b.dataset.refillId);
             if (med) openRefillModal(med);
@@ -1553,10 +1593,10 @@
     document.getElementById('btn-close-doctor-ok').onclick = closeDoctorModal;
 
     document.getElementById('btn-copy-doctor-list').onclick = () => {
-      const lowMeds = getLowStockMeds();
-      if (!lowMeds.length) return;
-      const text = 'Hola Doc, necesito receta para:\n' + lowMeds.map(m =>
-        `- ${m.name}${m.dose ? ' ' + m.dose : ''}${m.notes ? ' (' + m.notes + ')' : ''} [quedan ${m.stockCount}]`
+      const selected = getProfileMeds().filter(m => doctorSelectedIds.has(m.id));
+      if (!selected.length) return;
+      const text = 'Hola Doc, necesito receta para:\n' + selected.map(m =>
+        `- ${m.name}${m.dose ? ' ' + m.dose : ''}${m.notes ? ' (' + m.notes + ')' : ''} [quedan ${formatQty(m.stockCount)}]`
       ).join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
