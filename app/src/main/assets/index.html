@@ -470,11 +470,17 @@
           </div>
         </div>
         <div class="field" style="margin-top:-4px;">
-          <div class="picker-row" id="per-take-presets">
+          <div class="picker-row" id="per-take-presets" style="margin-bottom:6px;">
             <button type="button" class="btn btn-sm" data-pertake="0.5">½ / toma</button>
             <button type="button" class="btn btn-sm" data-pertake="1">1 / toma</button>
             <button type="button" class="btn btn-sm" data-pertake="1.5">1½ / toma</button>
             <button type="button" class="btn btn-sm" data-pertake="2">2 / toma</button>
+          </div>
+          <div class="picker-row" id="box-size-presets">
+            <button type="button" class="btn btn-sm" data-boxsize="28">Caja x28</button>
+            <button type="button" class="btn btn-sm" data-boxsize="30">Caja x30</button>
+            <button type="button" class="btn btn-sm" data-boxsize="50">Caja x50</button>
+            <button type="button" class="btn btn-sm" data-boxsize="60">Caja x60</button>
           </div>
         </div>
 
@@ -1540,6 +1546,11 @@
     document.querySelectorAll('#per-take-presets button').forEach(b => {
       b.onclick = () => {
         document.getElementById('med-per-take').value = b.dataset.pertake;
+      };
+    });
+    document.querySelectorAll('#box-size-presets button').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('med-box-size').value = b.dataset.boxsize;
       };
     });
 
