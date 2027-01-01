@@ -174,6 +174,12 @@ public class AlarmService extends Service {
             this, 11, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        Intent laterIntent = new Intent(this, AlarmReceiver.class);
+        laterIntent.setAction(AlarmReceiver.ACTION_SILENCE_LATER);
+        PendingIntent laterPi = PendingIntent.getBroadcast(
+            this, 12, laterIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         return new Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_pill)
             .setContentTitle(title)
@@ -182,7 +188,8 @@ public class AlarmService extends Service {
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openPi)
-            .addAction(new Notification.Action.Builder(null, "Registrar toma", takePi).build())
+            .addAction(new Notification.Action.Builder(null, "Registrar", takePi).build())
+            .addAction(new Notification.Action.Builder(null, "Tomar después", laterPi).build())
             .addAction(new Notification.Action.Builder(null, snoozeLabel, snoozePi).build())
             .build();
     }

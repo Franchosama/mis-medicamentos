@@ -15,6 +15,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String ACTION_FIRE_ALARM = "com.medicamentos.app.ACTION_FIRE_ALARM";
     public static final String ACTION_MARK_TAKEN = "com.medicamentos.app.ACTION_MARK_TAKEN";
     public static final String ACTION_SNOOZE = "com.medicamentos.app.ACTION_SNOOZE";
+    public static final String ACTION_SILENCE_LATER = "com.medicamentos.app.ACTION_SILENCE_LATER";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -42,6 +43,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             context.stopService(new Intent(context, AlarmService.class));
             AlarmScheduler.rescheduleAll(context);
             LowStockNotifier.checkAndNotify(context, true);
+        } else if (ACTION_SILENCE_LATER.equals(action)) {
+            context.stopService(new Intent(context, AlarmService.class));
+            AlarmScheduler.cancelSnooze(context);
         } else if (ACTION_SNOOZE.equals(action)) {
             String title = intent.getStringExtra(AlarmService.EXTRA_TITLE);
             String body = intent.getStringExtra(AlarmService.EXTRA_BODY);

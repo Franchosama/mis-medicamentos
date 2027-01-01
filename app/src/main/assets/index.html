@@ -459,16 +459,22 @@
             <input id="med-threshold" class="input" type="number" step="any" min="0.25" max="90" value="7" />
           </div>
         </div>
-        <div class="field">
-          <label for="med-per-take">Comprimidos por toma</label>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input id="med-per-take" class="input" type="number" step="any" min="0.25" max="10" value="1" style="width:90px;" />
-            <div class="picker-row" id="per-take-presets">
-              <button type="button" class="btn btn-sm" data-pertake="0.5">½</button>
-              <button type="button" class="btn btn-sm" data-pertake="1">1</button>
-              <button type="button" class="btn btn-sm" data-pertake="1.5">1½</button>
-              <button type="button" class="btn btn-sm" data-pertake="2">2</button>
-            </div>
+        <div class="field field-grid-2">
+          <div>
+            <label for="med-per-take">Comprimidos por toma</label>
+            <input id="med-per-take" class="input" type="number" step="any" min="0.25" max="10" value="1" />
+          </div>
+          <div>
+            <label for="med-box-size">Comprimidos por caja</label>
+            <input id="med-box-size" class="input" type="number" step="any" min="1" max="999" value="30" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:-4px;">
+          <div class="picker-row" id="per-take-presets">
+            <button type="button" class="btn btn-sm" data-pertake="0.5">½ / toma</button>
+            <button type="button" class="btn btn-sm" data-pertake="1">1 / toma</button>
+            <button type="button" class="btn btn-sm" data-pertake="1.5">1½ / toma</button>
+            <button type="button" class="btn btn-sm" data-pertake="2">2 / toma</button>
           </div>
         </div>
 
@@ -686,6 +692,28 @@
     </div>
   </div>
 
+  <!-- MODAL REPONER STOCK -->
+  <div id="refill-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="refill-title">Reponer stock</h2>
+        <button id="btn-close-refill" class="circle-btn" style="width:34px;height:34px;" type="button">✕</button>
+      </div>
+      <p id="refill-current-info" style="font-size:13px;color:var(--muted);margin:0 0 14px;"></p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <button id="btn-refill-1box" class="btn btn-primary" type="button" style="width:100%;justify-content:center;padding:12px;"></button>
+        <button id="btn-refill-2box" class="btn btn-tonal" type="button" style="width:100%;justify-content:center;padding:11px;"></button>
+      </div>
+      <div class="field" style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:0;">
+        <label for="refill-custom-qty">O sumar otra cantidad</label>
+        <div style="display:flex;gap:8px;">
+          <input id="refill-custom-qty" class="input" type="number" step="any" min="0.5" max="999" value="30" style="flex:1;" />
+          <button id="btn-refill-custom" class="btn btn-tonal" type="button">Sumar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL ALARMA ACTIVA -->
   <div id="alarm-modal" class="modal-backdrop">
     <div class="modal alarm-modal">
@@ -699,7 +727,7 @@
       </button>
 
       <button id="btn-alarm-later" class="btn btn-tonal" type="button" style="width:100%;justify-content:center;padding:10px;font-size:13px;margin-bottom:10px;">
-        Silenciar (dejar pendiente para tomar)
+        Silenciar para tomar después
       </button>
 
       <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Posponer recordatorio:</div>
@@ -788,6 +816,7 @@
         if (typeof m.stockCount !== 'number') { m.stockCount = boxDefaults[m.id] || 30; changed = true; }
         if (typeof m.lowStockThreshold !== 'number') { m.lowStockThreshold = 7; changed = true; }
         if (typeof m.dosePerTake !== 'number') { m.dosePerTake = 1; changed = true; }
+        if (typeof m.boxSize !== 'number') { m.boxSize = boxDefaults[m.id] || 30; changed = true; }
         if (!m.profileId) { m.profileId = 'default'; changed = true; }
       }
       return changed;
@@ -1261,8 +1290,9 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-              <button class="circle-btn" style="width:32px;height:32px;font-weight:700;" data-stock-delta="-${step}" data-id="${med.id}" type="button">−</button>
-              <button class="circle-btn" style="width:32px;height:32px;font-weight:700;" data-stock-delta="${step}" data-id="${med.id}" type="button">+</button>
+              <button class="btn btn-tonal btn-sm" style="padding:6px 10px;" data-refill-open="${med.id}" type="button">+ Reponer</button>
+              <button class="circle-btn" style="width:30px;height:30px;font-weight:700;" data-stock-delta="-${step}" data-id="${med.id}" type="button">−</button>
+              <button class="circle-btn" style="width:30px;height:30px;font-weight:700;" data-stock-delta="${step}" data-id="${med.id}" type="button">+</button>
             </div>
           </div>
         `;
@@ -1270,9 +1300,17 @@
 
       listEl.querySelectorAll('.m3-item[data-stock-edit]').forEach(row => {
         row.onclick = (e) => {
-          if (e.target.closest('button[data-stock-delta]')) return;
+          if (e.target.closest('button[data-stock-delta], button[data-refill-open]')) return;
           const med = state.medications.find(m => m.id === row.dataset.stockEdit);
           if (med) openMedModal(med);
+        };
+      });
+
+      listEl.querySelectorAll('button[data-refill-open]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const med = state.medications.find(m => m.id === btn.dataset.refillOpen);
+          if (med) openRefillModal(med);
         };
       });
 
@@ -1316,6 +1354,40 @@
       }
     }
 
+    let refillMedId = null;
+    function openRefillModal(med) {
+      refillMedId = med.id;
+      const box = Math.max(1, Number(med.boxSize) || 30);
+      const cur = round2(Number(med.stockCount) || 0);
+      document.getElementById('refill-title').textContent = `Reponer ${med.name}`;
+      document.getElementById('refill-current-info').textContent = `Stock actual: ${formatQty(cur)} comprimidos · Caja habitual: ${formatQty(box)} comp.`;
+      document.getElementById('btn-refill-1box').textContent = `+1 caja (+${formatQty(box)} comp.)`;
+      document.getElementById('btn-refill-2box').textContent = `+2 cajas (+${formatQty(box * 2)} comp.)`;
+      document.getElementById('refill-custom-qty').value = box;
+      document.getElementById('refill-modal').classList.add('open');
+    }
+    function applyRefill(qty) {
+      const med = state.medications.find(m => m.id === refillMedId);
+      if (!med) return;
+      const add = Math.max(0.25, round2(Number(qty) || 0));
+      med.stockCount = round2((Number(med.stockCount) || 0) + add);
+      saveStateObj(state);
+      document.getElementById('refill-modal').classList.remove('open');
+      renderAll();
+    }
+    document.getElementById('btn-close-refill').onclick = () => document.getElementById('refill-modal').classList.remove('open');
+    document.getElementById('btn-refill-1box').onclick = () => {
+      const med = state.medications.find(m => m.id === refillMedId);
+      applyRefill(med ? (Number(med.boxSize) || 30) : 30);
+    };
+    document.getElementById('btn-refill-2box').onclick = () => {
+      const med = state.medications.find(m => m.id === refillMedId);
+      applyRefill((med ? (Number(med.boxSize) || 30) : 30) * 2);
+    };
+    document.getElementById('btn-refill-custom').onclick = () => {
+      applyRefill(document.getElementById('refill-custom-qty').value);
+    };
+
     function openDoctorModal() {
       const lowMeds = getLowStockMeds();
       const body = document.getElementById('doctor-list-body');
@@ -1329,17 +1401,17 @@
               <div class="item-icon">${renderPillSVG(m.shape, m.color, 24)}</div>
               <div style="min-width:0;">
                 <p class="item-title">${escapeHtml(m.name)} ${m.dose ? `<span style="font-weight:400;color:var(--muted);">(${escapeHtml(m.dose)})</span>` : ''}</p>
-                <p class="item-sub">${m.notes ? escapeHtml(m.notes) + ' · ' : ''}Quedan <strong>${m.stockCount}</strong> comp.</p>
+                <p class="item-sub">${m.notes ? escapeHtml(m.notes) + ' · ' : ''}Quedan <strong>${formatQty(m.stockCount)}</strong> comp.</p>
               </div>
             </div>
-            <button class="btn btn-sm btn-tonal" data-refill-id="${m.id}" type="button">Editar</button>
+            <button class="btn btn-sm btn-tonal" data-refill-id="${m.id}" type="button">Reponer</button>
           </div>
         `).join('');
         body.querySelectorAll('button[data-refill-id]').forEach(b => {
           b.onclick = () => {
             closeDoctorModal();
             const med = state.medications.find(x => x.id === b.dataset.refillId);
-            if (med) openMedModal(med);
+            if (med) openRefillModal(med);
           };
         });
       }
@@ -1356,6 +1428,7 @@
       document.getElementById('med-stock').value = med ? (med.stockCount ?? 30) : 30;
       document.getElementById('med-threshold').value = med ? (med.lowStockThreshold ?? 7) : 7;
       document.getElementById('med-per-take').value = med ? (med.dosePerTake ?? 1) : 1;
+      document.getElementById('med-box-size').value = med ? (med.boxSize ?? 30) : 30;
       document.getElementById('med-notes').value = med ? (med.notes || '') : '';
       document.getElementById('med-freq-type').value = med ? med.freqType : 'daily';
       document.getElementById('med-interval-days').value = med ? (med.intervalDays || 2) : 2;
@@ -1483,6 +1556,7 @@
         stockCount: Math.max(0, round2(Number(document.getElementById('med-stock').value) || 0)),
         lowStockThreshold: Math.max(0.5, round2(Number(document.getElementById('med-threshold').value) || 7)),
         dosePerTake: Math.max(0.25, round2(Number(document.getElementById('med-per-take').value) || 1)),
+        boxSize: Math.max(1, round2(Number(document.getElementById('med-box-size').value) || 30)),
         shape: fShape, color: fColor,
         freqType: document.getElementById('med-freq-type').value,
         weekdays: [...fWeekdays],
